@@ -1,0 +1,5 @@
+README file for AT&T CC under SunOS 4.0.
+
+There seems to be a (rather low) limit of depth in include files,
+since /lib/cpp complains about an unreasonable number of included
+files. I would suggest to use gnu cpp as preprocessor.

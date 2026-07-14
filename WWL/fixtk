@@ -1,0 +1,24 @@
+#! /bin/sh
+# This shell script tries to fix the include files of the X Toolkit
+# to be usable in C++ with the Widget Wrapper Library.
+#
+# syntax: fixtk [ X11-directory ]
+
+x11=${1:-/usr/include/X11}
+
+cd $x11 && echo Fixing X11 files
+
+if sed -e '/^	char \*class;$/c\
+#if defined(__cplusplus) || defined(c_plusplus)\
+    char *c_class;\
+#else\
+    char *class;\
+#endif
+      ' ShellP.h > ShellP.h.c++
+then
+	mv ShellP.h ShellP.h.gen
+	mv ShellP.h.c++ ShellP.h
+	echo ShellP.h fixed
+else
+	echo ShellP.h not fixed
+fi

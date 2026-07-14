@@ -1,0 +1,1 @@
+inline	Widget	GetChild (unsigned char child) const	{ return XmMessageBoxGetChild (widget, child); }

@@ -1,0 +1,11 @@
+* Changes from WWL 1.1 to WWL 1.2
+
+	New support for wrapped arglists.
+	A full example is included.
+	Some bugs fixed.
+
+* Changes from WWL 1.0 to WWL 1.1
+
+	Support for Motif 1.1 and Athena under X11r4.
+	Documentation for the WCallback mechanism (callbacks member functions).
+	Some bugs have been fixed.

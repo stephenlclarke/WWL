@@ -1,0 +1,5 @@
+inline	void	Change (String* l, int n, int ls, Boolean r) const { XawListChange (widget, l, n, ls, r); }
+inline	void	Highlight (int item) const	{ XmListHighlight (widget, item); }
+inline	void	Unhighlight (int item) const	{ XmListUnhighlight (widget, item); }
+inline	XawListReturnStruct*	ShowCurrent () const { return XawListShowCurrent (widget); }
+

@@ -1,0 +1,142 @@
+README file for X11 under Ultrix.
+
+DEC has modified some internal structures declared by Xlib.h,
+therefore, the Xlib.h of X11R4 distributed with WWL won't work
+correctly with the X11 library distributed by DEC.
+
+Also, in the DEC distribution of Motif-1.1, the file Xm.h contains a
+extra line which defines the preprocessor  symbol _NO_PROTO because
+the MIPS compiler pretends to be ansi compliant but is not. You should
+remove this line from Xm.h and defines it in your command line if you
+compile with /bin/cc.
+
+For now, you will have to report the DEC modifications manually until
+I put the patch file on the distribution of WWL.
+
+Also, some new widget classes are distributed with Motif 1.2. The
+header files for them are not setup for C++ inclusion. The patch file
+to apply follows:
+
+diff -c DXmCSText.h.~1~ DXmCSText.h
+*** DXmCSText.h.~1~	Fri Sep  7 04:06:06 1990
+--- DXmCSText.h	Tue Feb 12 17:05:42 1991
+***************
+*** 52,57 ****
+--- 52,58 ----
+  typedef enum {I_STR_EditDone, I_STR_EditError} DXmCSTextStatus;
+  typedef long 			DXmCSTextPosition;
+  
++ #ifdef _NO_PROTO
+  extern Widget 			DXmCreateCSText();
+  extern Widget 			DXmCreateScrolledCSText();
+  extern XmString 		DXmCSTextGetString();
+***************
+*** 77,82 ****
+--- 78,118 ----
+  extern void 			DXmCSTextShowPosition();
+  extern void 			DXmCSTextDisableRedisplay();
+  extern void 			DXmCSTextEnableRedisplay();
++ #else /* _NO_PROTO */
++ 
++ #if defined(__cplusplus) || defined(c_plusplus)
++ extern "C" {
++ #endif
++ extern Widget 			DXmCreateCSText (Widget parent, char *name, ArgList arglist, Cardinal argcount);
++ extern Widget 			DXmCreateScrolledCSText (Widget parent, char *name, ArgList arglist, Cardinal argcount);
++ extern XmString 		DXmCSTextGetString (Widget widget);
++ extern DXmCSTextPosition 	DXmCSTextGetLastPosition (Widget widget);
++ extern void 			DXmCSTextSetString (Widget widget, char *value);
++ extern DXmCSTextStatus		DXmCSTextReplace (Widget widget, XmTextPosition frompos, XmTextPosition topos, char *value);
++ extern DXmCSTextStatus		DXmCSTextInsert (Widget widget, XmTextPosition position, char *value);
++ extern DXmCSTextStatus		DXmCSTextInsertChar();
++ extern void			DXmCSTextRead();
++ extern Boolean  		DXmCSTextGetEditable (Widget widget);
++ extern void 			DXmCSTextSetEditable (Widget widget, Boolean editable);
++ extern int 			DXmCSTextGetMaxLength (Widget widget);
++ extern void 			DXmCSTextSetMaxLength (Widget widget, int max_length);
++ extern XmString 		DXmCSTextGetSelection (Widget widget);
++ extern void 			DXmCSTextSetSelection (Widget widget, DXmCSTextPosition first, DXmCSTextPosition last, Time set_time);
++ extern void 			DXmCSTextClearSelection (Widget widget, Time clear_time);
++ 
++ extern DXmCSTextPosition 	DXmCSTextGetInsertionPosition (Widget widget);
++ extern void 			DXmCSTextSetInsertionPosition (Widget widget, DXmCSTextPosition position);
++ extern DXmCSTextPosition 	DXmCSTextGetCursorPosition (Widget widget);
++ extern void 			DXmCSTextSetCursorPosition (Widget widget, DXmCSTextPosition position);
++ 
++ extern void 			DXmCSTextShowPosition (Widget widget, DXmCSTextPosition position);
++ extern void 			DXmCSTextDisableRedisplay(Widget widget);
++ extern void 			DXmCSTextEnableRedisplay(Widget widget);
++ #endif /* _NO_PROTO */
++ 
++ #if defined(__cplusplus) || defined(c_plusplus)
++ }
++ #endif
+  
+  /*
+   * compound string text widget (sub-class of text)
+diff -c DXmColor.h.~1~ DXmColor.h
+*** DXmColor.h.~1~	Fri Sep  7 04:06:05 1990
+--- DXmColor.h	Tue Feb 12 17:12:05 1991
+***************
+*** 1,3 ****
+--- 1,4 ----
++ 
+  /*
+  ***********************************************************
+  **                                                        *
+***************
+*** 58,67 ****
+--- 59,83 ----
+  
+  /* public entry points  */
+  
++ #ifdef _NO_PROTO
+  extern Widget	DXmCreateColorMix();
+  extern Widget	DXmCreateColorMixDialog();
+  extern void	DXmColorMixGetNewColor();
+  extern void	DXmColorMixSetNewColor();
++ #else /* _NO_PROTO */
++ 
++ #if defined(__cplusplus) || defined(c_plusplus)
++ extern "C" {
++ #endif
++ extern Widget	DXmCreateColorMix (Widget parent, char *name, ArgList arglist, Cardinal argcount);
++ extern Widget	DXmCreateColorMixDialog (Widget parent, char *name, ArgList arglist, Cardinal argcount);
++ extern void	DXmColorMixGetNewColor (Widget widget, unsigned short* red, unsigned short* green, unsigned short* blue);
++ extern void	DXmColorMixSetNewColor (Widget widget, unsigned short red, unsigned short green, unsigned short blue);
++ #endif /* _NO_PROTO */
++ 
++ #if defined(__cplusplus) || defined(c_plusplus)
++ }
++ #endif
+  
+  
+  /* callback structure */
+diff -c DXmHelpB.h.~1~ DXmHelpB.h
+*** DXmHelpB.h.~1~	Fri Sep  7 04:06:11 1990
+--- DXmHelpB.h	Tue Feb 12 17:09:37 1991
+***************
+*** 180,186 ****
+--- 180,201 ----
+   * help widget external routines  
+   */
+  
++ #ifdef _NO_PROTO
+  extern Widget DXmCreateHelp();
+  extern Widget DXmCreateHelpDialog();
++ #else /* _NO_PROTO */
++ 
++ #if defined(__cplusplus) || defined(c_plusplus)
++ extern "C" {
++ #endif
++ 
++ extern Widget	DXmCreateHelp (Widget parent, char *name, ArgList arglist, Cardinal argcount);
++ extern Widget	DXmCreateHelpDialog (Widget parent, char *name, ArgList arglist, Cardinal argcount);
++ #endif /* _NO_PROTO */
++ 
++ #if defined(__cplusplus) || defined(c_plusplus)
++ }
++ #endif
++ 
+  
+  #endif

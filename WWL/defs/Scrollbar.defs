@@ -1,0 +1,1 @@
+inline	void	SetThumb (float top, float shown) const	{ XawScrollbarSetThumb (widget, top, shown); }

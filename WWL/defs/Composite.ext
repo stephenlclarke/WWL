@@ -1,0 +1,17 @@
+inline
+WObject :: WObject (const WComposite& super,  WidgetClass c, const char* name,
+		    ArgList args, Cardinal card)
+{
+  widget = XtCreateWidget (name, c, super.widget, args, card);
+}
+
+
+inline
+WObject :: WObject (const WComposite& super,  Boolean popup,  WidgetClass c,
+		    const char* name, ArgList args, Cardinal card)
+{
+	if (popup)
+		widget = XtCreatePopupShell(name, c, super.widget, args, card);
+	else
+		widget = XtCreateWidget (name, c, super.widget, args, card);
+}

@@ -1,0 +1,4 @@
+inline	void	Map () const		{ XtMapWidget (widget); }
+inline	void	Unmap () const	{ XtUnmapWidget (widget); }
+inline	void	AddEventHandler(EventMask em, Boolean b, XtEventHandler ev, caddr_t p) const
+	  	{ XtAddEventHandler(widget, em, b, ev, p); }

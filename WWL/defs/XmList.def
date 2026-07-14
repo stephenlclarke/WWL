@@ -1,0 +1,15 @@
+inline	void AddItem(WXmString s,int i) const	{ XmListAddItem (widget, (XmString) s, i); }
+inline	void AddItemUnselected(WXmString s, int i) const { XmListAddItemUnselected (widget, (XmString) s, i); }
+inline	void DeleteItem(WXmString s) const { XmListDeleteItem (widget, (XmString) s); }
+inline	void DeletePos(int i) const { XmListDeletePos (widget, i); }
+inline	void SelectItem(WXmString s,Boolean b) const { XmListSelectItem (widget, (XmString) s, b); }
+inline	void SelectPos(int i,Boolean b) const { XmListSelectPos (widget, i, b); }
+inline	void DeselectItem(WXmString s) const { XmListDeselectItem (widget, (XmString) s); }
+inline	void DeselectPos(int i) const { XmListDeselectPos (widget, i); }
+inline	void DeselectAllItems() const { XmListDeselectAllItems (widget); }
+inline	void SetPos(int i) const { XmListSetPos (widget, i); }
+inline	void SetBottomPos(int i) const { XmListSetBottomPos (widget, i); }
+inline	void SetItem(WXmString s) const { XmListSetItem (widget, (XmString) s); }
+inline	void SetBottomItem(WXmString s) const { XmListSetBottomItem (widget, (XmString) s); }
+inline	Boolean ItemExists(WXmString s) const { return XmListItemExists (widget, (XmString) s); }
+inline	void SetHorizPos(int i) const { XmListSetHorizPos (widget, i); }

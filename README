@@ -1,0 +1,55 @@
+		WIDGET WRAPPER LIBRARY -- Version 1.2
+
+This file briefly describes how to install and how to use the Widget Wrapper
+Library WWL version 1.2.
+
+There is a Makefile configured for an HP300 with g++. It has been
+tested on HP300 under HPUX 6.5, HPUX 7.0, Sparc under SunOs 4.0.3 and
+Sun3 under SunOs 4.0.3 with both g++ 1.37.1 and cfront version 2.0.
+Also DEC Pmax under Ultrix 4.0 and g++ 1.37.2. It should be portable
+on other systems.
+
+To compile WWL:
+	- go into the WWL directory
+	- modify the file "Makefile" according to your site
+	- type "make" and wait for the work to be done.
+
+
+WWL works with Motif 1.0, Motif 1.1, Athena under X11r4. 
+
+Some modifications has been done on the include files of Motif 1.0 in
+order to be included in C++. The modified files are in the include
+directory. Beware to add them in the include path when compiling a
+program which uses the WWL.
+Note that those header files should not be used unless you have a
+licence for Motif. They are copyrighted by the OSF.
+
+For X11r3, the Xlib.h and Xutil.h should be modified to have
+prototypes. 
+
+For Motif 1.1 and Athena under X11r4, use the shell script
+"fixincludes" in the WWL directory to path the Xm and X11 include
+files. The official path #10 should be applied to the include files
+for WWL to work corretly.
+
+The building of the WWL is a two step process. First, a C program call
+GenWIDGET is compiled. This program includes the file
+"defs/GenWIDGET.def" which lists all the widget classes and the Motif
+file to include to compile with this widget. When compiled, the
+program is linked with all the Motif widgets (it is rather big) and
+run. GenWIDGET produces a set of header files. In each header file, a
+class contains all the methods needed to access the resources of each
+widget, to modify it and some specific methods.
+
+When this is done, the Makefile compiles some C++ utilities provided
+with WWL and produces a library libWWL.a.
+
+Finally, it copies all the header files in ../include/WWL and library
+in ../lib.
+
+There is a sample file which shows a small example on how to use WWL.
+
+   ___    0  Jean-Daniel Fekete            uucp  : jdf@lri.lri.fr
+  /   \  /   LRI - Bat 490                 bitnet: jdf@FRLRI61.bitnet
+ /   _/ /    Universite de Paris-Sud       voice : +33 (1) 69 41 69 10
+/__   \/     F-91405 ORSAY Cedex                   +33 (1) 69 41 66 29

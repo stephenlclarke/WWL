@@ -1,0 +1,74 @@
+#! /bin/sh
+# This shell script tries to fix the include files of MOTIF
+# to be usable in C++ with the Widget Wrapper Library.
+#
+# syntax: fixmotif [ Xm-directory ]
+
+includes=${1:-/usr/include/Xm}
+
+if [ ! -d $includes ] ; then
+	echo fixincludes: directory $includes does not exist 1>&2
+	exit 1
+fi
+
+
+previous_dir=`pwd`
+cd $includes && echo Fixing Xm files
+
+if [ ! -f Xm.h ]
+then
+	echo fixincludes: directory $includes does not contain Xm files 1>&2
+	exit 1
+fi
+
+if sed -e '/^typedef.*XmString;/s/char /struct _XmStringRec_ /' Xm.h > Xm.h.c++
+then
+	mv Xm.h Xm.h.gen
+	mv Xm.h.c++ Xm.h
+	echo Xm.h fixed
+else
+	echo fixincludes: can not fix Xm.h 1>&2
+	exit 1
+fi
+
+for f in *P.h Traversal.h BaseClassI.h
+do
+	if sed -e '/#else \/\* _NO_PROTO \*\/$/a\
+\
+#if defined(__cplusplus) || defined(c_plusplus)\
+extern "C" {\
+cd #endif
+	/#endif \/\* _NO_PROTO \*\/$/a\
+\
+#if defined(__cplusplus) || defined(c_plusplus)\
+}\
+#endif\
+' $f >$f.c++
+	then
+		if cmp -s $f $f.c++
+		then
+			rm $f.c++
+		else
+			mv $f $f.gen
+			mv $f.c++ $f
+			echo $f fixed
+		fi
+	else
+		echo $f not fixed
+	fi
+done
+
+if sed -e '/^    Widget	old, new;$/c\
+#if defined(__cplusplus) || defined(c_plusplus)\
+    Widget old, c_new;\
+#else\
+    Widget old, new;\
+#endif
+	/ new,/s/ new,/ c_new,/' Traversal.h > Traversal.h.c++
+then
+	mv Traversal.h.c++ Traversal.h
+	echo Traversal.h re fixed
+else
+	echo Traversal.h not fixed
+fi
+

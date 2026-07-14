@@ -1,0 +1,49 @@
+	    Version 1.2 of the C++ Widget Wrapper Library
+--------------------------------------------------------------
+
+		     Widget Encapsulation Library
+			    Motif Widgets
+			    Athena Widgets
+
+	   An easier way to use widgets in C++ applications
+
+WWL is a library which defines C++ classes around X Toolkit Widgets.
+It is intended to simplify the task of C++ code writers when using the
+Toolkit by providing them with C++ objects, methods, type checking and
+several utility functions and classes.
+
+WWL classes are generated semi automatically from the widget classes
+contained in the libraries, which assures that the WWL classes are
+both complete and don't contain typos or out of date resources.
+
+WWL have been tested under SunOs4.0.3 on sun3 and sun4, HPUX version
+6.5 and 7.0 and Ultrix 4.0 on DECstation 3100 and 5000, Sony 1850 CISC
+NEWS Workstation running OS 3.3. It is should be easy to port to most
+other UNIX systems.
+
+It has been compiled with:
+ - Motif 1.0 under the modified X11R3 library.
+ - Motif 1.1 under X11R4 library,
+ - Athen under X11R4 library.
+
+All of them with X11R3 and X11R4 servers.
+
+WWL 1.2 known to work with the following compilers:
+ - gnu C++ (g++) version 1.37.1, 1.37.2, 1.39
+ - AT&T Cfront version 2.0
+ - Saber C++
+
+WWL Distribution
+----------------
+
+WWL is distributed as a tar file with all the source, documentation
+and example. The file is available using anonymous ftp from
+lri.lri.fr:
+
+	lri.lri.fr (129.175.15.1)	pub/WWL-1.1.tar.Z
+	expo.lcs.mit.edu (18.30.0.212)	contrib/WWL-1.1.tar.Z
+
+   ___    0  Jean-Daniel Fekete            uucp  : jdf@lri.lri.fr
+  /   \  /   LRI - Bat 490                 bitnet: jdf@FRLRI61.bitnet
+ /   _/ /    Universite de Paris-Sud       voice : +33 (1) 69 41 69 10
+/__   \/     F-91405 ORSAY Cedex                   +33 (1) 69 41 66 29

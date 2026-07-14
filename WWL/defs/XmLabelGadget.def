@@ -1,0 +1,1 @@
+inline	void Accelerator(char* key, WXmString s) const	{ Accelerator(key); AcceleratorText(s); }

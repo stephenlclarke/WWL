@@ -1,0 +1,4 @@
+inline	void	SetSelection (XawTextPosition left, XawTextPosition right) const
+		{ XawTextSetSelection (widget, left, right); }
+inline	void	UnsetSelection () const	{ XawTextUnsetSelection (widget); }
+// to complete

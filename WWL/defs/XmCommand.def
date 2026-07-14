@@ -1,0 +1,4 @@
+inline	Widget	GetChild (unsigned char child) const	{ return XmCommandGetChild (widget, child); }
+inline	void	SetValue (WXmString str) const	{ XmCommandSetValue (widget, str); }
+inline	void	AppendValue (WXmString str) const	{ XmCommandAppendValue (widget, str); }
+inline	void	Error (WXmString str) const	{ XmCommandError (widget, str); }

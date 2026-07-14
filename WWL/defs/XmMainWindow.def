@@ -1,0 +1,4 @@
+inline	Widget	Sep1 () const	{ return XmMainWindowSep1 (widget); }
+inline	Widget	Sep2 ()	const	{ return XmMainWindowSep2 (widget); }
+inline	void	SetAreas (Widget mb, Widget c, Widget hsb, Widget vsb, Widget w) const
+				{ XmMainWindowSetAreas (widget, mb, c, hsb, vsb, w); }

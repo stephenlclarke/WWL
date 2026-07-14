@@ -1,0 +1,4 @@
+inline	void	ManageChild (WRect w) const	{ XtManageChild(Widget(w)); }
+	void	ManageChildren () const;
+inline	void	UnmanageChild (WRect w) const	{ XtUnmanageChild(Widget(w)); }
+	void	UnmanageChildren () const;

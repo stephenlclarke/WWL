@@ -1,0 +1,5 @@
+inline	void	Manage () const	{ XtManageChild (widget); }
+inline	void	Unmanage () const { XtUnmanageChild (widget); }
+inline	Boolean	IsManaged () const	{ return XtIsManaged (widget); }
+inline	void	SetSensitive (Boolean o) const	{ XtSetSensitive (widget, o); }
+inline	Boolean	IsSensitive () const	{ return XtIsSensitive (widget); }

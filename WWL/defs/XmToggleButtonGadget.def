@@ -1,0 +1,3 @@
+inline	void	State (int set, int notify = FALSE) const { XmToggleButtonGadgetSetState (widget, set, notify); }
+inline	int	State () const	{ return XmToggleButtonGadgetGetState (widget); }
+

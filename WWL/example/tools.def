@@ -1,0 +1,6 @@
+DEFINE_TOOL(Select,"1")
+DEFINE_TOOL(Draw,"2")
+DEFINE_TOOL(Rectangle,"3")
+DEFINE_TOOL(FreeDraw,"4")
+DEFINE_TOOL(Zoom,"5")
+#undef DEFINE_TOOL

@@ -1,0 +1,6 @@
+inline	void	ChangeRadioGroup (Widget radio_group) const
+		{ XawToggleChangeRadioGroup (widget, radio_group); }
+inline	caddr_t	GetCurrent () const	{ return XawToggleGetCurrent (widget); }
+inline	void	SetCurrent (caddr_t data) const
+		{ XawToggleSetCurrent (widget, data); }
+inline	void	UnsetCurrent () const { XawToggleUnsetCurrent (widget); }
