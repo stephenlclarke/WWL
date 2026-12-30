@@ -91,7 +91,10 @@ check-attach: $(OUT)/attach-test
 	$(OUT)/attach-test
 
 check-method: $(OUT)/GenMETHOD
-	printf '%s\n' 'typedef struct _XmTextClassRec *XmTextWidgetClass;' \
+	@# Reject incomplete, empty and oversized names before the valid declaration.
+	printf '%s\n' 'typedef struct _NoClass *Unrelated;' 'typedef struct _Empty *WidgetClass;' \
+		"typedef struct _Long *$$(printf '%0100d' 0)WidgetClass;" \
+		'typedef struct _XmTextClassRec *XmTextWidgetClass;' \
 		'#if defined(__cplusplus) || defined(c_plusplus)' 'extern "C" {' '#endif' \
 		'extern void XmTextSetMaxLength(Widget w, int len);' | \
 		$< | grep -F 'XmTextSetMaxLength (widget, len);'

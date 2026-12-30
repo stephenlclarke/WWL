@@ -27,8 +27,7 @@ find_widget_name (const char* line)
 	if (len == 0 || len >= sizeof widget_name)
 		return;
 
-	memcpy (widget_name, start, len);
-	widget_name[len] = 0;
+	snprintf (widget_name, sizeof widget_name, "%.*s", (int)len, start);
 	printf("// widget name = %s\n", widget_name);
 }
 

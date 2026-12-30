@@ -4,6 +4,7 @@
 #include "WWL/XmPushButton.h"
 #include "WWL/XmText.h"
 #include "WWL/menu.h"
+#include "WWL/radiobox.h"
 #include <cassert>
 
 static_assert (XtSpecificationRelease == 5 && XlibSpecificationRelease == 5,
@@ -47,6 +48,22 @@ CheckCallbacks (WXmForm& form)
 	assert (XtHasCallbacks (inactive, XmNactivateCallback) == XtCallbackHasNone);
 
 	Listener listener;
+	auto noMethod = menu.AddPushButton ("noMethod", &listener, nullptr);
+	assert (XtHasCallbacks (noMethod, XmNactivateCallback) == XtCallbackHasNone);
+
+	WXmMenuBar bar (form, "menu");
+	WXmPulldownMenu file (bar, "file");
+	auto noOwner = file.AddPushButton ("noOwner", nullptr, activate);
+	auto noAction = file.AddPushButton ("noAction", &listener, nullptr);
+	assert (XtHasCallbacks (noOwner, XmNactivateCallback) == XtCallbackHasNone);
+	assert (XtHasCallbacks (noAction, XmNactivateCallback) == XtCallbackHasNone);
+
+	WXmRadioBox box (form, "options");
+	auto noTarget = box.AddToggleButton ("noTarget", nullptr, activate);
+	auto noHandler = box.AddToggleButton ("noHandler", &listener, nullptr);
+	assert (XtHasCallbacks (noTarget, XmNvalueChangedCallback) == XtCallbackHasNone);
+	assert (XtHasCallbacks (noHandler, XmNvalueChangedCallback) == XtCallbackHasNone);
+
 	WXmPushButtonGadget active = menu.AddPushButton ("active", &listener, activate);
 	active.CallActivateCallback (nullptr);
 	assert (listener.calls == 1);
