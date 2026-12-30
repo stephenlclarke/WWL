@@ -62,6 +62,26 @@ main (int argc, char* argv[])
 	CheckPosition (e, 10, 125);
 	CheckPosition (f, 90, 40);
 	CheckPosition (h, 150, 65);
+
+	WObject& column = a << 10 << b << c << 4 << d << e;
+	WObject& row = b >> 10 >> f >> g << 6 << h;
+	assert (&column == &e && &row == &h);
+	CheckPosition (b, 10, 50);
+	CheckPosition (c, 10, 85);
+	CheckPosition (d, 10, 114);
+	CheckPosition (e, 10, 139);
+	CheckPosition (f, 100, 50);
+	CheckPosition (g, 160, 50);
+	CheckPosition (h, 160, 81);
+
+	XtVaSetValues (Widget(b), XmNwidth, 60, XmNheight, 25, NULL);
+	CheckPosition (c, 10, 75);
+	CheckPosition (f, 80, 50);
+	CheckPosition (h, 140, 81);
+
+	a << b >> f;
+	CheckPosition (b, 10, 40);
+	CheckPosition (f, 70, 40);
 	XtDestroyWidget (shell);
 	return 0;
 }

@@ -8,4 +8,20 @@
 WObject& operator << (const WObject& above, WObject& below);
 WObject& operator >> (const WObject& left, WObject& right);
 
+// Keep the gap local to one attachment and require matching operators.
+struct WVerticalGap {
+	Widget above;
+	int pixels;
+};
+
+struct WHorizontalGap {
+	Widget left;
+	int pixels;
+};
+
+WVerticalGap operator << (const WObject& above, int pixels);
+WObject& operator << (WVerticalGap gap, WObject& below);
+WHorizontalGap operator >> (const WObject& left, int pixels);
+WObject& operator >> (WHorizontalGap gap, WObject& right);
+
 #endif
