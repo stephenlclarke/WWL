@@ -7,3 +7,24 @@
 The [original README](../README) records the systems tested with WWL 1.2 and
 explains how to build the library. See the [SunOS notes](../README.SUN) and
 [Ultrix notes](../README.ULTRIX) for system-specific instructions.
+
+## Laying out Motif widgets
+
+Include `<WWL/Attach.h>` and use WWL wrappers for children of the same
+`XmForm`. Position the first widget as usual. Each operator returns the
+second widget, so the next attachment starts there.
+
+- `a << b` places `b` directly below `a` and aligns their left edges.
+- `a >> b` places `b` directly to the right of `a` and aligns their top edges.
+
+```cpp
+a << b << c << d << e;  // One left-aligned column.
+b >> f >> g << h;       // A row starting at b, with h below g.
+```
+
+The operators set the top and left offsets to zero. Motif keeps the
+edges aligned when a widget changes size.
+
+Run `make -C WWL check-attach` with an X display, a C++ compiler and
+the Xt and Motif development libraries. For a headless test, run
+`xvfb-run -a make -C WWL check-attach`.

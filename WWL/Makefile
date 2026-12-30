@@ -96,9 +96,9 @@
 #         LLIB =  -L /usr/local/lib -lXaw -lXmu -lXt -lXext -lX11 -lm
 #         LLIB =  -L/usr/local/lib/GNU/X11r4 -lXaw -lXmu -lXt -lXext -lX11 -lm
 # Uncomment the next for MOTIF, comment it for ATHENA
-           OBJ = Composite.o menu.o radiobox.o wcallback.o
-           SRC = Composite.cc menu.cc radiobox.cc wcallback.cc
-           HDR = wwl.h menu.h radiobox.h wcallback.h xmstring.h UnNamedObj.h
+           OBJ = Attach.o Composite.o menu.o radiobox.o wcallback.o
+           SRC = Attach.cc Composite.cc menu.cc radiobox.cc wcallback.cc
+           HDR = Attach.h wwl.h menu.h radiobox.h wargs.h wcallback.h xmstring.h UnNamedObj.h
 #          LLIB = -L/users/ihm2/pa/x11/motif_1.1/lib/Xm -L/users/ihm2/pa/x11/motif_1.1/lib/Xt -L/users/ihm2/pa/x11/motif_1.1/lib/X11 -lXm -lXt -lX11
 #           LLIB =  -lXm -lXt -lX11
            LLIB =  -L/tmp/libR3gnu -lXm -lXt -lX11
@@ -168,6 +168,16 @@ wwl.h:	wwl.generic.h
 
 
 $(OBJ):	wwl.h
+Attach.o: Attach.h
+
+# Test WObject with system Motif and Xt. Skip the unused WComposite
+# wrapper, which requires the X11R3 header X11/WindowObj.h.
+check-attach: wwl.h
+	@set -e; build=$$(mktemp -d ./check-attach.XXXXXX); trap 'rm -rf "$$build"' EXIT; \
+	$(MAKE) incdir LOCINCL="$$build"; \
+	$(CXX) $(CPPFLAGS) -I"$$build" -D_CONST_X_STRING -D_CC_Composite_h \
+		Attach.cc tests/attach.cc -o "$$build/attach" -lXm -lXt -lX11; \
+	"$$build/attach"
 
 wipe::
 	rm -f wwl.h
