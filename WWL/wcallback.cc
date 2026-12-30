@@ -13,7 +13,7 @@
 // ---------------- the callback
 
 static void
-cbWwl (Widget widget, caddr_t closure, caddr_t client_data)
+cbWwl (Widget, XtPointer closure, XtPointer client_data)
 {
 	((WCallback*) closure) -> Call (client_data);
 }
@@ -101,7 +101,7 @@ WCallback :: WCallback (Widget w, const char* n, WWL* o, WWL_FUN f)
 	name = n;
 	object = 0;
 	fun = f;
-	XtAddCallback (widget, name, (XtCallbackProc)cbWwl, (caddr_t) this);
+	XtAddCallback (widget, name, cbWwl, (XtPointer) this);
 	if (o)
 		o->AddCb (this);
 }
@@ -113,7 +113,7 @@ and from the associated object, if any.
 ?*/
 WCallback :: ~WCallback ()
 {
-	XtRemoveCallback (widget, name, (XtCallbackProc)cbWwl, (caddr_t) this);
+	XtRemoveCallback (widget, name, cbWwl, (XtPointer) this);
 	if (object)
 		object->RemoveCb (this);
 }
@@ -153,7 +153,7 @@ WCallback :: Obj (WWL* o)
 Retreive the callback information.
 This is valid only from the body of the member callback.
 ?*/
-caddr_t
+XtPointer
 WCallback :: Data ()
 {
 }
@@ -170,7 +170,7 @@ WCallback :: GetWidget ()
 
 /*?nodoc?*/
 void
-WCallback :: Call (caddr_t client_data)
+WCallback :: Call (XtPointer client_data)
 {
 	if (object) {
 		data = client_data;

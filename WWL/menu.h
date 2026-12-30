@@ -18,27 +18,27 @@
 
 class WXmPopupMenu : public WXmRowColumn {
 public :
-		WXmPopupMenu (WComposite& father, char* name = NULL, ArgList args = NULL, Cardinal card = 0);
-		~WXmPopupMenu ();
-	WXmPushButtonGadget AddPushButton (char* name, XtCallbackProc proc = (XtCallbackProc)NULL, caddr_t closure = NULL, ArgList args = NULL, Cardinal card = 0);
-	WXmPushButtonGadget AddPushButton (char* name, WWL*, WWL_FUN, ArgList args = NULL, Cardinal card = 0);
+		WXmPopupMenu (WComposite& father, const char* name = NULL, ArgList args = NULL, Cardinal card = 0);
+		~WXmPopupMenu () {}
+	WXmPushButtonGadget AddPushButton (const char* name, XtCallbackProc proc = (XtCallbackProc)NULL, XtPointer closure = NULL, ArgList args = NULL, Cardinal card = 0);
+	WXmPushButtonGadget AddPushButton (const char* name, WWL*, WWL_FUN, ArgList args = NULL, Cardinal card = 0);
 };
 
 class WXmPulldownMenu : public WXmRowColumn {
 public :
-		WXmPulldownMenu (WXmRowColumn& father, char* name, ArgList args = NULL, Cardinal card = 0) : (XmCreatePulldownMenu(Widget(father), name, args, card)) { }
+		WXmPulldownMenu (WXmRowColumn& father, const char* name, ArgList args = NULL, Cardinal card = 0) : WXmRowColumn(XmCreatePulldownMenu(Widget(father), const_cast<char*>(name), args, card)) { }
 
-	WXmPushButtonGadget AddPushButton (char* name, XtCallbackProc proc = (XtCallbackProc)NULL, caddr_t closure = NULL, ArgList args = NULL, Cardinal card = 0);
-	WXmPushButtonGadget AddPushButton (char* name, WWL*, WWL_FUN, ArgList args = NULL, Cardinal card = 0);
+	WXmPushButtonGadget AddPushButton (const char* name, XtCallbackProc proc = (XtCallbackProc)NULL, XtPointer closure = NULL, ArgList args = NULL, Cardinal card = 0);
+	WXmPushButtonGadget AddPushButton (const char* name, WWL*, WWL_FUN, ArgList args = NULL, Cardinal card = 0);
 };
 
 
 
 class WXmMenuBar : public WXmRowColumn {
 public :
-		WXmMenuBar (WComposite& father, char* name = NULL, ArgList args = NULL, Cardinal card = 0) : (XmCreateMenuBar (Widget(father), name, args, card)) { }
-	WXmCascadeButton	AddCascadeButton (char* name, char mnemonic);
-	WXmCascadeButton	AddCascadeMenu (char* name, char mnemonic, WXmPulldownMenu& menu) { WXmCascadeButton cb(AddCascadeButton(name, mnemonic)); cb.SubMenuId(menu); return cb; }
+		WXmMenuBar (WComposite& father, const char* name = NULL, ArgList args = NULL, Cardinal card = 0) : WXmRowColumn(XmCreateMenuBar (Widget(father), const_cast<char*>(name), args, card)) { }
+	WXmCascadeButton	AddCascadeButton (const char* name, char mnemonic);
+	WXmCascadeButton	AddCascadeMenu (const char* name, char mnemonic, WXmPulldownMenu& menu) { WXmCascadeButton cb(AddCascadeButton(name, mnemonic)); cb.SubMenuId(menu); return cb; }
 };
 
 

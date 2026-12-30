@@ -6,12 +6,26 @@
 //	$Id: Composite.cc,v 1.5 91/02/26 16:14:12 jdf Exp $
 //	$CurLog$	(Log at end)
 //
-#include <stream.h>
 
 #include <X11/IntrinsicP.h>
 #include <X11/CompositeP.h>
-//#include "wwl.h"
 #include "WWL/Composite.h"
+
+WObject :: WObject (const WComposite& super,  WidgetClass c, const char* name,
+		    ArgList args, Cardinal card)
+{
+	widget = XtCreateWidget (name, c, super.widget, args, card);
+}
+
+
+WObject :: WObject (const WComposite& super,  Boolean popup,  WidgetClass c,
+		    const char* name, ArgList args, Cardinal card)
+{
+	if (popup)
+		widget = XtCreatePopupShell(name, c, super.widget, args, card);
+	else
+		widget = XtCreateWidget (name, c, super.widget, args, card);
+}
 
 void
 WComposite :: ManageChildren (void) const

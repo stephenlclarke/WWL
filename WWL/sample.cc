@@ -1,13 +1,12 @@
 /* $Id: sample.cc,v 1.4 91/02/25 15:48:03 jdf Exp $ */
 
-#include <stream.h>
 #include "WWL/TopLevelShell.h"
 #include "WWL/XmPushButton.h"
 
-extern "C" void exit (int);
+#include <stdlib.h>
 
 static void
-do_quit (Widget w, caddr_t, caddr_t)
+do_quit (Widget w, XtPointer, XtPointer)
 {
   static int once;
 
@@ -22,7 +21,7 @@ do_quit (Widget w, caddr_t, caddr_t)
 }
 
 int
-main(Cardinal argc, char* argv[])
+main(int argc, char* argv[])
 {
   WTopLevelShell toplevel(XtInitialize ("sample", "Sample", NULL, 0, &argc, argv));
   WXmPushButton pushb (toplevel, "Hello World");

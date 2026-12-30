@@ -1,1 +1,1 @@
-inline	void Accelerator(char* key, WXmString s) const	{ Accelerator(key); AcceleratorText(s); }
+inline	void Accelerator(const char* key, WXmString s) const	{ Accelerator(const_cast<char*>(key)); AcceleratorText(s); }

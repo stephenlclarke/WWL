@@ -10,6 +10,8 @@
 #ifndef _wcallback_h_
 #define _wcallback_h_
 
+#include <X11/Intrinsic.h>
+
 class WWL;
 class WCallback;
 typedef void (WWL::* WWL_FUN) (WCallback*);
@@ -32,19 +34,19 @@ protected:
 	const char*	name;
 	WWL*		object;
 	WWL_FUN	fun;
-	caddr_t		data;
+	XtPointer		data;
 	
 public:
 	WCallback (Widget, const char*, WWL*, WWL_FUN);
 	~WCallback ();
 	
-	void	Call (caddr_t);
+	void	Call (XtPointer);
 	
 inline	WWL_FUN	Fun ()			{ return fun; }
 inline	void		Fun (WWL_FUN f)	{ fun = f; }
 inline	WWL*		Obj ()			{ return object; }
 inline	void		Obj (WWL* o)		{ o->AddCb (this); }
-inline	caddr_t		Data ()			{ return data; }
+inline	XtPointer		Data ()			{ return data; }
 inline	Widget		GetWidget ()		{ return widget; }
 friend	class WWL;
 };

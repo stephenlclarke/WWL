@@ -17,10 +17,10 @@
 
 class WXmRadioBox : public WXmRowColumn {
 public :
-		WXmRadioBox (WComposite& father, char* name = NULL, ArgList args = NULL, Cardinal card = 0)
-		  : (XmCreateRadioBox (Widget(father), name, args, card)) { }
-	WXmToggleButtonGadget	AddToggleButton (char* name, XtCallbackProc proc = (XtCallbackProc)NULL, caddr_t closure = NULL, ArgList args = NULL, Cardinal card = 0);
-	WXmToggleButtonGadget	AddToggleButton (char* name, WWL*, WWL_FUN, ArgList args = NULL, Cardinal card = 0);
+		WXmRadioBox (WComposite& father, const char* name = NULL, ArgList args = NULL, Cardinal card = 0)
+		  : WXmRowColumn(XmCreateRadioBox (Widget(father), const_cast<char*>(name), args, card)) { }
+	WXmToggleButtonGadget	AddToggleButton (const char* name, XtCallbackProc proc = (XtCallbackProc)NULL, XtPointer closure = NULL, ArgList args = NULL, Cardinal card = 0);
+	WXmToggleButtonGadget	AddToggleButton (const char* name, WWL*, WWL_FUN, ArgList args = NULL, Cardinal card = 0);
 };
 
 

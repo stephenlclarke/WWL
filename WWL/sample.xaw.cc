@@ -1,12 +1,11 @@
 /* $Id: sample.xaw.cc,v 1.2 91/02/26 16:26:36 jdf Exp $ */
-#include <stream.h>
 #include "WWL/TopLevelShell.h"
 #include "WWL/Command.h"
 
-extern "C" void	exit(int);
+#include <stdlib.h>
 
 static void
-do_quit (Widget w, caddr_t, caddr_t)
+do_quit (Widget w, XtPointer, XtPointer)
 {
   static int once;
 
@@ -14,27 +13,31 @@ do_quit (Widget w, caddr_t, caddr_t)
     {
       WCommand comm(w);
 
-      comm.Label("Goodbye Cruel World");
+      static char goodbye[] = "Goodbye Cruel World";
+      comm.Label(goodbye);
     }
   else
     exit (0);
 }
 
 int
-main(Cardinal argc, char* argv[])
+main(int argc, char* argv[])
 {
-  WTopLevelShell toplevel(XtInitialize ("sample", "Sample", NULL, 0, &argc, argv));
+  XtAppContext app;
+  static char font[] = "*font: fixed";
+  String defaults[] = { font, NULL };
+  WTopLevelShell toplevel(XtAppInitialize (&app, "Sample", NULL, 0, &argc, argv,
+                                          defaults, NULL, 0));
   WCommand comm (toplevel, "Hello World");
 
   toplevel.Width (200);
   toplevel.Height (100);
 
-  toplevel.Realize ();
-  comm.AddCallback ((XtCallbackProc)do_quit, NULL);
+  comm.AddCallback (do_quit, NULL);
   comm.Manage ();
 
-  comm.Realize ();
+  toplevel.Realize ();
 
-  XtMainLoop ();
+  XtAppMainLoop (app);
 }
 

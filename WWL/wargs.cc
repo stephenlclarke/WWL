@@ -1,6 +1,6 @@
 #include <stdarg.h>
 #include <string.h>
-#include "wwl.h"
+#include "WWL/wwl.h"
 
 /*?class WArgList
 
@@ -97,16 +97,15 @@ Vararg constructor for \typ{WArgList}. Beware to finish the argument
 list with a NULL. Also, note that no checking is done. This is easier
 to use and more readable in widget constructors than a static arglist.
 ?*/
-WArgList :: WArgList (String name, XtArgVal value, ...)
+WArgList :: WArgList (const char* name, XtArgVal value, ...)
+: args(0), num_args(0), alloc_args(0)
 {
-	Cardinal n;
-	String str;
-	XtArgVal val;
+	const char* str;
 
 	Add (name, value);
 	va_list argv;
 	va_start (argv, value);
-	while (str = va_arg(argv, String))
+	while ((str = va_arg(argv, const char*)))
 		Add (str, va_arg (argv, XtArgVal));
 	va_end (argv);
 }
@@ -118,11 +117,14 @@ WArgList :: Grow (Cardinal n)
 	if (n < alloc_args)
 		return args[n];
 
-	alloc_args = n + 16;
-	ArgList new_args = new Arg[alloc_args];
+	ArgList new_args = new Arg[n + 16];
 
 	if (args && num_args)
 		memcpy (new_args, args, num_args * sizeof (Arg));
+	if (alloc_args)
+		delete[] args;
+	args = new_args;
+	alloc_args = n + 16;
 	return args[n];
 }
 
@@ -198,5 +200,29 @@ WArgList :: Add (String name, long value)
 }
 #endif
 
-#endif
+WArgList :: WArgList (const WArgList& other)
+: args(0), num_args(0), alloc_args(0)
+{
+	*this = other;
+}
 
+WArgList&
+WArgList :: operator = (const WArgList& other)
+{
+	if (this != &other) {
+		ArgList copy = other.num_args ? new Arg[other.num_args] : 0;
+		if (copy)
+			memcpy (copy, other.args, other.num_args * sizeof (Arg));
+		if (alloc_args)
+			delete[] args;
+		args = copy;
+		num_args = alloc_args = other.num_args;
+	}
+	return *this;
+}
+
+WArgList :: ~WArgList ()
+{
+	if (alloc_args)
+		delete[] args;
+}

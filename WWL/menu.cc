@@ -1,5 +1,4 @@
 /* $Id: menu.cc,v 1.6 91/02/25 15:41:20 jdf Exp $ */
-#include <stream.h>
 #include "menu.h"
 #include "WWL/XmLabelGadget.h"
 
@@ -9,8 +8,8 @@ The class \typ{WXmPopupMenu} encapsulates a standard Motif popup menu.
 ?*/
 
 /*?nodoc?*/
-WXmPopupMenu :: WXmPopupMenu (WComposite& father, char* name, ArgList args, Cardinal card)
-: (XmCreatePopupMenu (Widget(father), name, args, card))
+WXmPopupMenu :: WXmPopupMenu (WComposite& father, const char* name, ArgList args, Cardinal card)
+: WXmRowColumn(XmCreatePopupMenu (Widget(father), const_cast<char*>(name), args, card))
 {
 	if (name != NULL) {
 		WXmLabelGadget label(widget, "title");
@@ -24,7 +23,7 @@ to this button if the \var{proc} is not NULL. An arglist can be passed
 to initialize some resources.
 ?*/
 WXmPushButtonGadget
-WXmPopupMenu :: AddPushButton (char* name, XtCallbackProc proc, caddr_t closure, ArgList args, Cardinal card)
+WXmPopupMenu :: AddPushButton (const char* name, XtCallbackProc proc, XtPointer closure, ArgList args, Cardinal card)
 {
 	WXmPushButtonGadget pb(widget, name, args, card);
 
@@ -41,7 +40,7 @@ to this button. The method is called with the object \var{wwl}. An
 arglist can be passed to initialize some resources.
 ?*/
 WXmPushButtonGadget
-WXmPopupMenu :: AddPushButton (char* name, WWL* wwl, WWL_FUN fun, ArgList args, Cardinal card)
+WXmPopupMenu :: AddPushButton (const char* name, WWL* wwl, WWL_FUN fun, ArgList args, Cardinal card)
 {
 	WXmPushButtonGadget pb(widget, name, args, card);
 
@@ -62,7 +61,7 @@ to this button if the \var{proc} is not NULL. An arglist can be passed
 to initialize some resources.
 ?*/
 WXmPushButtonGadget
-WXmPulldownMenu :: AddPushButton (char* name, XtCallbackProc proc, caddr_t closure, ArgList args, Cardinal card)
+WXmPulldownMenu :: AddPushButton (const char* name, XtCallbackProc proc, XtPointer closure, ArgList args, Cardinal card)
 {
 	WXmPushButtonGadget pb(widget, name, args, card);
 
@@ -79,7 +78,7 @@ to this button. The method is called with the object \var{wwl}. An
 arglist can be passed to initialize some resources.
 ?*/
 WXmPushButtonGadget
-WXmPulldownMenu :: AddPushButton (char* name, WWL* wwl, WWL_FUN fun, ArgList args, Cardinal card)
+WXmPulldownMenu :: AddPushButton (const char* name, WWL* wwl, WWL_FUN fun, ArgList args, Cardinal card)
 {
 	WXmPushButtonGadget pb(widget, name, args, card);
 
@@ -99,7 +98,7 @@ Adds a cascade button to the menu bar. A mnemonic character can also
 be added.
 ?*/
 WXmCascadeButton
-WXmMenuBar :: AddCascadeButton (char* name, char mnemonic)
+WXmMenuBar :: AddCascadeButton (const char* name, char mnemonic)
 {
 	WXmCascadeButton cb(widget, name);
 	if (mnemonic) {
@@ -113,7 +112,7 @@ WXmMenuBar :: AddCascadeButton (char* name, char mnemonic)
 Add a cascade menu to the menu bar.
 ?*/
 void
-WXmMenuBar :: AddCascadeMenu (char* name, char mnemonic, WXmPulldownMenu& menu)
+WXmMenuBar :: AddCascadeMenu (const char* name, char mnemonic, WXmPulldownMenu& menu)
 {
 }
 

@@ -3,8 +3,8 @@
  */
 #include <stdio.h>
 #include <ctype.h>
-#include <sys/types.h>
-#include <sys/stat.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <X11/IntrinsicP.h>
 #ifdef MOTIF
@@ -20,7 +20,6 @@ typedef struct {
   WidgetClass*	wc;
   char*	wc_name;
   char*	header;
-  char*	methods;
 } widget_class_desc;
 
 #define DEFINE_WIDGET(w,h)	extern WidgetClass w;
@@ -29,30 +28,18 @@ typedef struct {
 #include "defs/GenWIDGET.def"
 
 
-#ifdef __STDC__
 #define DEFINE_WIDGET(w,h)	{ &w, #w, h },
 #define DEFINE_OBJECT(o,h)	{ (WidgetClass *)&o, #o, h },
-#else
-#define DEFINE_WIDGET(w,h)	{ &w, "w", h },
-#define DEFINE_OBJECT(o,h)	{ (WidgetClass *)&o, "o", h },
-#endif
 
-widget_class_desc all_widgets[] = {
+static const widget_class_desc all_widgets[] = {
 #include "defs/GenWIDGET.def"
 };
 
-#ifdef __STDC__
-void*	malloc (int);
-void*	realloc (void* , int);
-#else
-char*	malloc ();
-char*	realloc ();
-#endif
+static const char *output_dir;
+static int errors;
 
 static int
-XtClassIsSubclass (wc1, wc2)
-     WidgetClass wc1;
-     WidgetClass wc2;
+XtClassIsSubclass (WidgetClass wc1, WidgetClass wc2)
 {
 	while (wc1) {
 		if (wc1 == wc2)
@@ -62,231 +49,68 @@ XtClassIsSubclass (wc1, wc2)
 	return 0;
 }
 
-typedef struct _assoc {
-  char*	rep;
-  char*	c_rep;
-} assoc;
+typedef struct {
+  char resource[128];
+  char type[128];
+} Mapping;
 
-assoc*	assoc_table;
-int	num_assoc;
-int	allocated_assoc;
+static Mapping types[256];
+static size_t type_count;
 
-char*
-load_assoc_file (file)
-     char* file;
+static void
+read_types (const char *path)
 {
-  FILE* f;
-  char* contents;
-  struct stat st;
+  FILE *input = fopen (path, "r");
+  if (!input) {
+    perror (path);
+    exit (1);
+  }
 
-  if (stat (file, &st) < 0)
-    {
-      fprintf (stderr, "couldn't access %s\n", file);
-      return NULL;
-    }
-  if ((st.st_mode&S_IFMT) == S_IFDIR)
-    {
-      fprintf (stderr, "%s is a directory\n", file);
-      return NULL;
-    }
-  if ((st.st_mode&S_IFMT) == S_IFREG)
-    {
-      contents = malloc (st.st_size + 1);
-      if (contents == NULL)
-	{
-	  fprintf (stderr, "couldn't malloc %d\n", st.st_size);
-	  return NULL;
-	}
-
-      f = fopen(file, "r");
-      if (f == NULL)
-	{
-	  fprintf (stderr, "unexpected err, couldn't open %s\n", file);
-	  return NULL;
-	}
-      fread (contents, 1, st.st_size, f);
-      fclose (f);
-      return contents;
-    }
-  else
-    {
-      /* try to read from stream ... */
-      int size;
-      int read_size = 0;
-      int len;
-
-      size = BUFSIZ;
-      contents = malloc (size);
-
-      while ((len = fread (contents, 1, BUFSIZ, f)) == BUFSIZ)
-	{
-	  size += BUFSIZ;
-	  contents = realloc (contents, size);
-	  read_size += BUFSIZ;
-	}
-      read_size += len;
-      return realloc (contents, read_size);
-    }
+  while (type_count < XtNumber(types) &&
+         fscanf (input, " \"%127[^\"]\" \"%127[^\"]\"",
+                 types[type_count].resource, types[type_count].type) == 2)
+    ++type_count;
+  if (!feof (input) || !type_count) {
+    fprintf (stderr, "Invalid type table in %s after %zu records\n", path, type_count);
+    exit (1);
+  }
+  fclose (input);
 }
 
-void
-add_assoc(rtype, ctype)
-     char* rtype;
-     char* ctype;
+static const char *
+find_type (const char *resource)
 {
-  if (num_assoc >= allocated_assoc)
-    {
-      allocated_assoc += 1000;
-      if (allocated_assoc == 1000)
-	assoc_table = (assoc *)malloc (allocated_assoc * sizeof (assoc));
-      else
-	assoc_table = (assoc *)realloc (assoc_table, allocated_assoc * sizeof (assoc));
-      if (assoc_table == NULL)
-	{
-	  fprintf(stderr, "couldn't allocated assoc_table");
-	  exit (1);
-	}
-    }
-  assoc_table[num_assoc].rep = rtype;
-  assoc_table[num_assoc].c_rep = ctype;
-  num_assoc++;
-}
-
-char*
-decode_type (type)
-     char** type;
-{
-  char* str = *type;
-  char* ret;
-
-  while (str && isspace (*str))
-    str++;
-
-  if (*str == 0)
-    {
-      *type = NULL;
-      return NULL;
-    }
-
-  if (*str == '"')
-    {
-      str++;
-      ret = str;
-      while (*str && *str != '"')
-	str++;
-    }
-  else
-    {
-      ret = str;
-      while (*str && ! isspace (*str))
-	str++;
-    }
-  *type = (*str == 0 ? str : str + 1);
-  *str = 0;
-  return ret;
-}
-
-int
-compare_assoc (a1, a2)
-     assoc* a1;
-     assoc* a2;
-{
-  return strcmp (a1->rep, a2->rep);
-}
-
-void
-add_assoc_file (file)
-     char *file;
-{
-  char* types = load_assoc_file (file);
-  char* rep;
-  char* c_rep;
-
-  while (types != 0)
-    {
-      rep = decode_type (&types);
-      if (types)
-	c_rep = decode_type (&types);
-      else
-	c_rep = 0;
-      if (rep && c_rep)
-	add_assoc (rep, c_rep);
-    }
-  qsort ((char *)assoc_table, num_assoc, sizeof(assoc), compare_assoc);
-}
-
-char*
-find_type (rep)
-     char* rep;
-{
-  int low, high, old_med, med, ret;
-
-  for (old_med = -1, low = 0, high = num_assoc, med = num_assoc / 2;
-       old_med != med;
-       med = (low + high )/2)
-    {
-      ret = strcmp (rep, assoc_table[med].rep);
-      if (ret == 0)
-	return assoc_table[med].c_rep;
-      else if (ret < 0)
-	high = med;
-      else
-	low = med;
-      old_med = med;
-    }
+#ifdef ATHENA
+  /* Xaw stores an enum here. Motif stores an unsigned char. */
+  if (strcmp (resource, "Orientation") == 0)
+    return "int";
+#endif
+  size_t i;
+  for (i = 0; i < type_count; ++i)
+    if (strcmp (resource, types[i].resource) == 0)
+      return types[i].type;
+  if (strncmp (resource, "Xm", 2) == 0)
+    return find_type (resource + 2);
   return NULL;
 }
 
-void
-output_type (type, output)
-     char* type;
-     FILE* output;
+static void
+translate_resource (const XtResource *res, FILE *output)
 {
-  char* new_type = find_type (type);
+  int callback = strcmp (res->resource_type, "Callback") == 0;
+  const char *type = callback ? "XtCallbackList" : find_type (res->resource_type);
+  if (!type) {
+    fprintf (stderr, "Unknown type %s (%u bytes) for %s\n",
+             res->resource_type, res->resource_size, res->resource_name);
+    ++errors;
+    return;
+  }
 
-  if (new_type == NULL && type[0] == 'X' && type[1] == 'm')
-    new_type = find_type(type+2);
+  /* XtGetValues writes resource_size bytes into the generated getter. */
+  fprintf (output, "\tstatic_assert (sizeof (%s) == %u, \"Wrong size for %s\");\n",
+           type, res->resource_size, res->resource_name);
+  fputs (callback ? "\tDEFINE_CALLBACK (" : "\tDEFINE_GETTER_SETTER (", output);
 
-  if (new_type == NULL)
-    {
-      char t[256];
-      int i;
-
-      fprintf(stderr, "type \"%s\" unknown, use what type instead (unsigned char) ?: ",
-	      type);
-      fflush (stderr);
-      fgets (t, 256, stdin);
-      for (i = 0; t[i] != 0 && isspace(t[i]); i++);
-
-      if (t[i] == 0)
-	fputs("unsigned char", output);
-      else
-	fputs(&t[i], output);
-    }
-  else
-    fputs(new_type, output);
-}
-
-void
-translate_resource (res, output)
-     XtResource* res;
-     FILE* output;
-{
-  int callback;
-
-  putc('\t', output);
-
-  if (strcmp (res->resource_type, "Callback") == 0)
-    {
-      fputs ("DEFINE_CALLBACK (", output);
-      callback = 1;
-    }
-  else
-    {
-      fputs ("DEFINE_GETTER_SETTER (", output);
-      callback = 0;
-    }
-      
   if (islower (res->resource_name[0]))
     putc(toupper (res->resource_name[0]), output);
   else
@@ -296,7 +120,7 @@ translate_resource (res, output)
 
   if (! callback)
     {
-      output_type (res->resource_type, output);
+      fputs (type, output);
       putc(',', output);
     }
 
@@ -306,72 +130,48 @@ translate_resource (res, output)
   fputs(")\n", output);
 }
 
-void
-edit_class (h_name, class_name)
-     char* h_name;
-     char* class_name;
-{
-  char ed_name[100];
-  char ed_command[256];
-
-  strcpy(ed_name, class_name);
-  strcat(ed_name, ".ed");
-  if (access (ed_name, R_OK) == -1)
-    return;
-
-  printf("Editing %s\n", h_name);
-  sprintf(ed_command, "ed %s <%s", h_name, ed_name);
-  system (ed_command);
-}
-
-void
-add_specific_file (name, suffix, output)
-     char* name;
-     char* suffix;
-     FILE *output;
+static void
+add_specific_file (const char *name, const char *suffix, FILE *output)
 {
   FILE* input;
   char line[BUFSIZ];
 
-  strcpy (line, "defs/");
-  strcat (line, name);
-  strcat (line, suffix);
+  snprintf (line, sizeof line, "defs/%s%s", name, suffix);
   input = fopen (line, "r");
   if (input == NULL)
     return;
-  printf ("Adding specific file %s\n", line);
   while (fgets(line, BUFSIZ, input) != NULL)
     fputs(line, output);
   fclose (input);
 }
  
-void
-translate_class (c, wc_name, header)
-     WidgetClass c;
-     char* wc_name;
-     char* header;
+static void
+translate_class (WidgetClass c, const char *wc_name, const char *header)
 {
   XtResource* xtr = c->core_class.resources;
   Cardinal nxtr = c->core_class.num_resources;
-  int i;
+  Cardinal i;
   char* name = c->core_class.class_name;
   char* super_name =  c->core_class.superclass ?
     c->core_class.superclass->core_class.class_name : 0;
-  char fname[100];
+#ifdef ATHENA
+  /* Xaw names both Text and its AsciiText subclass "Text". */
+  if (c == asciiTextWidgetClass)
+    name = "AsciiText";
+#endif
+  char fname[1024];
   FILE* output;
-  FILE* input;
-
-  sprintf(fname, "Gen/%s.h", name);
+  int len = snprintf (fname, sizeof fname, "%s/%s.h", output_dir, name);
+  if (len < 0 || (size_t)len >= sizeof fname)
+    exit (1);
 
   output = fopen (fname, "w");
 
   if (output == NULL)
     {
-      fprintf(stderr, "couldn't open %s\n", name);
-      return;
+      perror (fname);
+      exit (1);
     }
-  else
-    printf("Generating \"%s\"\n", fname);
 
   fputs("// This code is automatically generated in -*- C++ -*-\n", output);
   fprintf (output, "#ifndef _CC_%s_h\n#define _CC_%s_h\n", name, name);
@@ -382,22 +182,27 @@ translate_class (c, wc_name, header)
   else
     fputs ("#ifndef _CC_wwl_h\n#include \"WWL/wwl.h\"\n#endif\n", output);
 
-  fprintf (output, "#include <%s>\n", header);
+#ifdef ATHENA
+  if (c == textSrcObjectClass || c == textSinkObjectClass)
+    fputs ("#include <X11/Xaw/Text.h>\n", output);
+#endif
+  /* The R5 private VendorShell declaration needs the same linkage as Xm. */
+  fprintf (output, "extern \"C\" {\n#include <%s>\n}\n", header);
 
   if (super_name)
     {
       fprintf (output, "class W%s : public W%s {\npublic :\n",
 	       name, super_name);
-      fprintf (output, "\t\tDEFINE_INIT (W%s, %s)\n",
-	       c->core_class.class_name, wc_name);
-      if ((strcmp(wc_name + strlen (wc_name) - 15,
+      fprintf (output, "\t\tDEFINE_INIT (W%s, W%s, %s)\n",
+	       name, super_name, wc_name);
+      if ((strlen (wc_name) >= 15 && strcmp(wc_name + strlen (wc_name) - 15,
 		  "hellWidgetClass") == 0) ||
 	  (strcmp(wc_name,"compositeWidgetClass") == 0) ||
 	  (strcmp(wc_name,"widgetClass") == 0) ||
 	  (strcmp(wc_name,"windowObjClass") == 0) ||
 	  (strcmp(wc_name,"rectObjClass") == 0)) {
-	      fprintf (output, "\t\tDEFINE_POPUP_INIT (W%s, %s)\n",
-		       c->core_class.class_name, wc_name);
+	      fprintf (output, "\t\tDEFINE_POPUP_INIT (W%s, W%s, %s)\n",
+		       name, super_name, wc_name);
       }
     }
   else
@@ -405,7 +210,11 @@ translate_class (c, wc_name, header)
 	     "class W%s {\nprotected :\n\tWidget\twidget;\npublic :\n",
 	     name);
 
-  add_specific_file (name, ".def",  output);
+  add_specific_file (name, ".def", output);
+#if XT_REVISION >= 4
+  if (c == widgetClass)
+    add_specific_file ("WindowObj", ".def", output);
+#endif
 
   for (i = 0; i < nxtr; i++)
     translate_resource (&xtr[i], output);
@@ -428,8 +237,8 @@ translate_class (c, wc_name, header)
 	{
 	  fprintf (output, "class C%s : public C%s {\npublic :\n",
 		   name, super_name);
-	  fprintf (output, "\t\tDEFINE_CINIT(C%s, %s)\n",
-		   c->core_class.class_name, wc_name);
+	  fprintf (output, "\t\tDEFINE_CINIT(C%s, C%s, %s)\n",
+		   name, super_name, wc_name);
 	}
 
       for (i = 0; i < nxtr; i++)
@@ -442,25 +251,21 @@ translate_class (c, wc_name, header)
   add_specific_file (name, ".ext", output);
 
   fputs ("#endif\n", output);
-  fclose (output);
+  if (fclose (output) != 0) { perror (fname); exit (1); }
 }
 
 int
-main (argc, argv)
-     int argc;
-     char* argv[];
+main (int argc, char **argv)
 {
-  int i;
-
-  add_assoc_file ("defs/GenWIDGET.typ");
-
-  mkdir ("Gen", 0777);
+  Cardinal i;
+  output_dir = argc > 1 ? argv[1] : "Gen";
+  read_types ("defs/GenWIDGET.typ");
   for (i = 0; i < XtNumber (all_widgets); i++)
     translate_class (*all_widgets[i].wc,
 		     all_widgets[i].wc_name,
 		     all_widgets[i].header);
 
-  exit (0);
+  return errors != 0;
 }
 /*	$Log:	GenWIDGET.c,v $
  *Revision 1.7  91/02/26  21:07:07  jdf

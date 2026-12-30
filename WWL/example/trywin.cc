@@ -1,23 +1,17 @@
 #include <stdio.h>
 #include "trywin.h"
 #include "WWL/XmSeparatorGadget.h"
-extern "C" {
-	void	exit (int);
-	void	free (void*);
-};
+#include <stdlib.h>
 
 static void
-do_popup_menu(Widget w, caddr_t closure, caddr_t ev)
+do_popup_menu(Widget, XtPointer closure, XtPointer)
 {
 	Widget popup = (Widget)closure;
-	XButtonEvent *event = (XButtonEvent *)ev;
-
-	XmMenuPosition (popup, event);
 	XtManageChild(popup);
 }
 
 void
-TryWindow :: Error (char* str)
+TryWindow :: Error (const char* str)
 {
 	if (str != 0) {
 		message.DialogType (XmDIALOG_ERROR);
@@ -27,7 +21,7 @@ TryWindow :: Error (char* str)
 }
 
 void
-TryWindow :: Message (char* str)
+TryWindow :: Message (const char* str)
 {
 	if (str != 0) {
 		message.DialogType (XmDIALOG_INFORMATION);
@@ -37,7 +31,7 @@ TryWindow :: Message (char* str)
 }
 	
 static void
-clean_callback (Widget w, caddr_t, caddr_t)
+clean_callback (Widget w, XtPointer, XtPointer)
 {
 	WXmMessageBox msg(w);
 
@@ -45,14 +39,14 @@ clean_callback (Widget w, caddr_t, caddr_t)
 }
 
 void
-TryWindow :: Confirm (char* str, WWL_FUN cb)
+TryWindow :: Confirm (const char* str, WWL_FUN cb)
 {
 	if (str != 0) {
 		message.DialogType (XmDIALOG_QUESTION);
 		message.MessageString (str);
 		message.SetOkCallback (this, cb);
-		message.AddOkCallback ((XtCallbackProc)clean_callback);
-		message.AddCancelCallback ((XtCallbackProc)clean_callback);
+		message.AddOkCallback (clean_callback);
+		message.AddCancelCallback (clean_callback);
 		message.Manage ();
 	}
 }
@@ -101,9 +95,9 @@ TryWindow :: HandleSaveAs (WCallback* wcb)
 	// DoWhatYouWant (dir, fname);
 	char msg[1024];
 	char* f = fname;
-	sprintf(msg, "Don't know how to save to %s", f);
+	snprintf(msg, sizeof msg, "Don't know how to save to %s", f);
  	Error (msg);
-	free (f);
+	XtFree (f);
 }
 
 void
@@ -111,15 +105,17 @@ TryWindow :: HandleLoad (WCallback* wcb)
 {
 	XmFileSelectionBoxCallbackStruct *fscbs
 		= (XmFileSelectionBoxCallbackStruct *)wcb->Data();
-	if (fscbs->reason != XmCR_OK)
+	if (fscbs->reason != XmCR_OK) {
 		Error ("File does not exist");
+		return;
+	}
 	WXmString fname (fscbs->value);
 
 	char msg[1024];
 	char* f = fname;
-	sprintf(msg, "Don't know how to load to %s", f);
+	snprintf(msg, sizeof msg, "Don't know how to load to %s", f);
  	Error (msg);
-	free (f);
+	XtFree (f);
 }
 
 void
@@ -136,8 +132,9 @@ TryWindow :: HandleNewView (WCallback* wcb)
 
 	char message[1024];
 	char* string = str;
-	sprintf(message, "create a new view on %s", string);
-	free (string);
+	snprintf(message, sizeof message, "create a new view on %s", string);
+	Message (message);
+	XtFree (string);
 }
 
 void
@@ -285,15 +282,15 @@ TryWindow :: TryWindow (Display* dpy)
 	file_menu.AddPushButton("New", this, (WWL_FUN)&TryWindow::HandleNew)
 		.Accelerator("Ctrl<Key>N", "^N"); // with an accelerator
 	file_menu.AddPushButton("Load",
-				(XtCallbackProc)do_popup_menu,
-				(caddr_t)Widget(load_files));
+				do_popup_menu,
+				(XtPointer)Widget(load_files));
 //	load_files.Pattern ("*.try");
 	load_files.SetOkCallback (this, (WWL_FUN)&TryWindow::HandleLoad);
 	file_menu.AddPushButton("Save", this, (WWL_FUN)&TryWindow::HandleSave)
 		.Accelerator("Ctrl<Key>s", "^S");
 	file_menu.AddPushButton("Save as ...",
-				(XtCallbackProc)do_popup_menu,
-				(caddr_t)Widget(save_files));
+				do_popup_menu,
+				(XtPointer)Widget(save_files));
 //	save_files.Pattern ("*.try");
 	save_files.SetOkCallback (this, (WWL_FUN)&TryWindow::HandleSaveAs);
 	WXmSeparatorGadget sg(file_menu, "separator");
@@ -312,14 +309,14 @@ TryWindow :: TryWindow (Display* dpy)
 	edit_menu.AddPushButton ("Copy", this, (WWL_FUN)&TryWindow::HandleCopy)
 		.Accelerator("Ctrl<Key>C", "^C");
 	edit_menu.AddPushButton ("Delete", this, (WWL_FUN)&TryWindow::HandleDelete)
-		.Accelerator("Delete", "Del");
+		.Accelerator("<Key>Delete", "Del");
 	edit_menu.ManageChildren ();
 
 	// Add the view cascade menu
 	menu_bar.AddCascadeMenu ("View", 'V', view_menu);
 	view_menu.AddPushButton("New View...",
-				(XtCallbackProc)do_popup_menu,
-				(caddr_t)Widget(systems));
+				do_popup_menu,
+				(XtPointer)Widget(systems));
 	view_menu.AddPushButton("New Window", this, (WWL_FUN)&TryWindow::HandleNewWindow)
 		.Accelerator("Ctrl<Key>W", "^W");
 	systems.SetOkCallback (this, (WWL_FUN)&TryWindow::HandleNewView);
@@ -364,11 +361,10 @@ void
 TryWindow :: Destroy ()
 {
 	toplevel.Destroy ();
-	delete this;
 }
 
 int
-main(Cardinal argc, char* argv[])
+main(int argc, char* argv[])
 {
 	XtAppContext	app_context;
 	Display*	display;
@@ -381,7 +377,7 @@ main(Cardinal argc, char* argv[])
 		exit(1);
 	}
 
-	TryWindow *w = new TryWindow (display);
+	TryWindow window (display);
 	
 	XtAppMainLoop (app_context);
 }

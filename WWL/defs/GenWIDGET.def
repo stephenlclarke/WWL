@@ -14,12 +14,14 @@ DEFINE_WIDGET(labelWidgetClass, "X11/Xaw/Label.h")
 DEFINE_WIDGET(listWidgetClass, "X11/Xaw/List.h")
 DEFINE_WIDGET(logoWidgetClass, "X11/Xaw/Logo.h")
 DEFINE_WIDGET(mailboxWidgetClass, "X11/Xaw/Mailbox.h")
-DEFINE_WIDGET(scrollbarWidgetClass, "X11/Xaw/Scroll.h")
+DEFINE_WIDGET(scrollbarWidgetClass, "X11/Xaw/Scrollbar.h")
 DEFINE_WIDGET(simpleWidgetClass, "X11/Xaw/Simple.h")
 DEFINE_WIDGET(textWidgetClass, "X11/Xaw/Text.h")
 DEFINE_WIDGET(textSrcObjectClass, "X11/Xaw/TextSrc.h")
 DEFINE_WIDGET(textSinkObjectClass, "X11/Xaw/TextSink.h")
+#if XT_REVISION < 5
 DEFINE_WIDGET(vPanedWidgetClass, "X11/Xaw/VPaned.h")
+#endif
 DEFINE_WIDGET(viewportWidgetClass, "X11/Xaw/Viewport.h")
 #if defined(XT_REVISION) && XT_REVISION >= 4
 DEFINE_WIDGET(toggleWidgetClass, "X11/Xaw/Toggle.h")

@@ -24,10 +24,10 @@ find_widget_name (char* line)
 	for (class--, len = 0;
 	     class != line && *class != '*' && ! isspace (*class);
 	     class--, len++) ;
-	if (! len)
+	if (!len || (size_t)len >= sizeof widget_name)
 		return;
 
-	strncpy (widget_name, class+1, len);
+	memcpy (widget_name, class+1, len);
 	widget_name[len] = 0;
 	printf("// widget name = %s\n", widget_name);
 }
@@ -64,7 +64,7 @@ parse_line (char* line)
 	if (! in_cplus_proto)
 		return;
 
-	if (strncmp (line, "extern", 5))
+	if (strncmp (line, "extern", 6))
 		return;
 
 	pline = line + 6;
@@ -91,7 +91,7 @@ parse_line (char* line)
 		       pline++;
 	}
 	fn_name = widget_name;
-	while (*fn_name == *pline) {
+	while (*fn_name && *fn_name == *pline) {
 		fn_name++;
 		pline++;
 	}
@@ -113,7 +113,7 @@ parse_line (char* line)
 	pline++;
 	while (isspace (*pline))
 		pline++;
-	if (strncmp (pline, "Widget ", 7) != 0)
+	if (strncmp (pline, "Widget ", 7) != 0 || !strchr (pline, ')'))
 		return;
 	/* skip widget are name */
 	while (*pline != ',' && *pline != ')')
@@ -168,8 +168,8 @@ main (int argc, char* argv[])
 {
 	char buffer[1024];
 
-	while (fgets (buffer, 1024, stdin) != NULL && widget_name[0] == 0)
+	while (!widget_name[0] && fgets (buffer, sizeof buffer, stdin))
 		find_widget_name (buffer);
-	while (fgets (buffer, 1024, stdin) != NULL)
+	while (fgets (buffer, sizeof buffer, stdin))
 		parse_line (buffer);
 }

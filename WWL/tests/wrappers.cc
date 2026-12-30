@@ -1,0 +1,60 @@
+#include "WWL/Attach.h"
+#include "WWL/TopLevelShell.h"
+#include "WWL/XmForm.h"
+#include "WWL/XmPushButton.h"
+#include "WWL/XmText.h"
+#include <cassert>
+
+static_assert (XtSpecificationRelease == 5 && XlibSpecificationRelease == 5,
+               "Expected the X11R5 toolkit and client library");
+static_assert (XmVERSION == 1 && XmREVISION == 2, "Expected Xm 1.2");
+
+static void
+CheckArgList ()
+{
+	WArgList args;
+	for (long i = 0; i < 20; ++i)
+		args.Add (XmNwidth, i);
+	assert (args.NumArgs () == 20 && args[1].value == 1 && args[19].value == 19);
+
+	WArgList copy (args);
+	args.Reset ();
+	args.Add (XmNwidth, 42L);
+	assert (copy[0].value == 0 && copy.NumArgs () == 20);
+
+	Arg external = args[0];
+	WArgList borrowed (&external, 1);
+	borrowed.Add (XmNheight, 24L);
+	assert (borrowed.Args () != &external && borrowed[0].value == 42);
+	copy = borrowed;
+	borrowed[1].value = 1;
+	assert (copy.NumArgs () == 2 && copy[1].value == 24);
+}
+
+int
+main (int argc, char* argv[])
+{
+	CheckArgList ();
+	XtAppContext app;
+	WTopLevelShell shell (XtVaAppInitialize (&app, "Wrappers", NULL, 0, &argc, argv, NULL, NULL));
+	WXmForm form (shell, "form");
+	WXmPushButton button (form, "button");
+	WXmText text (form, "text");
+	WArgList size;
+	button.Width (100, size);
+	button.Height (30, size);
+	button.Set (size);
+	button << 10 << text;
+	form.ManageChildren ();
+	form.Manage ();
+	shell.Realize ();
+
+	assert (button.Width () == 100 && button.Height () == 30);
+	assert (text.X () == button.X () && text.Y () == button.Y () + 40);
+	text.SetAddMode (True);
+	assert (text.GetAddMode ());
+	text.SetAddMode (False);
+	assert (!text.GetAddMode ());
+	shell.Destroy ();
+	return 0;
+}

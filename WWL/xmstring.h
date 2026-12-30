@@ -1,18 +1,20 @@
 #ifndef _CC_XmString_h
 #define _CC_XmString_h
 
+#include <Xm/Xm.h>
+
 class WXmString {
 protected :
   XmString	string;
 
 public :
-inline			WXmString (char* t, XmStringCharSet charset = XmSTRING_DEFAULT_CHARSET)
-  			{ string = XmStringCreateLtoR (t, charset); }
+inline			WXmString (const char* t, XmStringCharSet charset = XmSTRING_DEFAULT_CHARSET)
+			{ string = XmStringCreateLtoR (const_cast<char*>(t), charset); }
 inline			WXmString (XmStringDirection d)	{ string = XmStringDirectionCreate (d); }
 inline			WXmString (XmString s = 0)	{ string = s; }
 inline			WXmString (const WXmString& w)	{ string = w.string; }
 inline		operator XmString () const	{ return string; }
-inline		operator char*	() const	{ char* ret; XmStringGetLtoR (string, XmSTRING_DEFAULT_CHARSET, &ret); return ret; }
+inline		operator char*	() const	{ char* ret = 0; XmStringGetLtoR (string, XmSTRING_DEFAULT_CHARSET, &ret); return ret; }
 inline		operator XtArgVal () const	{ return (XtArgVal) string; }
 //inline			~WXmString ()	{ if (string) XmStringFree (string); }
 inline	void		Free ()		{ if (string) XmStringFree (string); string = 0; }

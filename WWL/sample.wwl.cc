@@ -1,8 +1,7 @@
-#include <stream.h>
 #include "WWL/TopLevelShell.h"
 #include "WWL/XmPushButton.h"
 
-extern "C" void exit (int);
+#include <stdlib.h>
 
 class HelloWorld : public WWL {
 protected :
@@ -12,10 +11,12 @@ static	int		once;
 
 	void	HandleQuit (WCallback*);
 public :
-		HelloWorld (unsigned, char*[]);
+		HelloWorld (int, char*[]);
 };
 
-HelloWorld :: HelloWorld (unsigned argc, char* argv[])
+int HelloWorld::once = 0;
+
+HelloWorld :: HelloWorld (int argc, char* argv[])
 : toplevel (XtInitialize ("sample", "Sample", NULL, 0, &argc, argv)),
   pushb (toplevel, "Hello World")
 {
@@ -39,7 +40,7 @@ HelloWorld :: HandleQuit (WCallback*)
 }
 
 int
-main(Cardinal argc, char* argv[])
+main(int argc, char* argv[])
 {
 	HelloWorld hw(argc, argv);
 	XtMainLoop ();

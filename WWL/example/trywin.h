@@ -25,17 +25,17 @@ protected :
 	WXmForm			main_window;
 	WXmMenuBar			menu_bar;
 	WXmPulldownMenu 			file_menu;
-	WXmFileSelectionBox				save_files;
-	WXmFileSelectionBox				load_files;
-	WXmMessageBox					message;
-	WXmPulldownMenu				edit_menu;
-	WXmPulldownMenu				view_menu;
-	WXmSelectionBox 				systems;
-	WXmPulldownMenu				tools_menu;
-#define DEFINE_TOOL(n,a) \
-	WXmToggleButtonGadget				_concat(n,_toggle);
-#include "tools.def"
+	WXmSelectionBox			systems;
+	WXmFileSelectionBox		load_files;
+	WXmFileSelectionBox		save_files;
+	WXmMessageBox			message;
+	WXmPulldownMenu			edit_menu;
+	WXmPulldownMenu			view_menu;
+	WXmPulldownMenu			tools_menu;
 	WXmRadioBox			tools;
+#define DEFINE_TOOL(n,a) \
+	WXmToggleButtonGadget		_concat(n,_toggle);
+#include "tools.def"
 	WXmFrame			frame;
 	WXmScrolledWindow			scrolled;
 	WXmDrawingArea				view;
@@ -65,9 +65,9 @@ public :
 			~TryWindow ();
 
   	void		Destroy ();
-	void		Error (char*);
-	void		Message (char*);
-	void		Confirm (char*, WWL_FUN);
+	void		Error (const char*);
+	void		Message (const char*);
+	void		Confirm (const char*, WWL_FUN);
 };
 
 #endif
