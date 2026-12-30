@@ -14,7 +14,7 @@ CPPFLAGS += -I$(INCLUDE) -isystem $(SDK)/include
 LDFLAGS += -L$(SDK)/lib
 LDLIBS = $(WIDGET_LIB) -lXmu -lXt -lXext -lX11 -lm
 HEADERS = UnNamedObj.h wcallback.h wargs.h
-OBJECTS = Composite.o wargs.o wcallback.o
+OBJECTS = Object.o Composite.o wargs.o wcallback.o
 
 ifeq ($(TOOLKIT),athena)
 WIDGET_LIB = -lXaw

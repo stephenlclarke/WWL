@@ -9,3 +9,4 @@ COPY build-toolkit.sh /usr/local/bin/
 RUN mkdir /tmp/toolkit && cd /tmp/toolkit && build-toolkit.sh && cd / && rm -rf /tmp/toolkit
 ENV XKEYSYMDB=/opt/wwl/lib/X11/XKeysymDB XNLSPATH=/opt/wwl/lib/X11/nls LC_ALL=C
 WORKDIR /src/WWL
+USER 1000:1000

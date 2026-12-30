@@ -18,7 +18,8 @@ WXmToggleButtonGadget
 WXmRadioBox :: AddToggleButton (const char* name, WWL* obj, WWL_FUN fun, ArgList args, Cardinal card)
 {
 	WXmToggleButtonGadget bg(widget, name, args, card);
-	bg.SetValueChangedCallback (obj, fun);
+	if (obj && fun)
+		bg.SetValueChangedCallback (obj, fun);
 
 	return bg;
 }

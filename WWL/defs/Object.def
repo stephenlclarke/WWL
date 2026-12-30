@@ -29,6 +29,5 @@ inline	void	RemoveAllCallbacks (const char* name) const
 inline	void	CallCallbacks (const char* name, XtPointer call_data) const
 		{ XtCallCallbacks (widget, name, call_data); }
 inline	WCallback*	_SetCallback (const char* name, WWL* obj, WWL_FUN fun) const
-		{ return new WCallback (widget, name, obj, fun); }
-inline	WCallback*	SetCallback (const char* name, WWL* obj, WWL_FUN fun) const
-		{ return new WCallback (widget, name, obj, fun); }
+		{ return SetCallback (name, obj, fun); }
+	WCallback*	SetCallback (const char* name, WWL* obj, WWL_FUN fun) const;

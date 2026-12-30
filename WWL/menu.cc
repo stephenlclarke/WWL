@@ -44,7 +44,8 @@ WXmPopupMenu :: AddPushButton (const char* name, WWL* wwl, WWL_FUN fun, ArgList 
 {
 	WXmPushButtonGadget pb(widget, name, args, card);
 
-	pb.SetActivateCallback(wwl, fun);
+	if (wwl && fun)
+		pb.SetActivateCallback(wwl, fun);
 
 	return pb;
 }
@@ -82,7 +83,8 @@ WXmPulldownMenu :: AddPushButton (const char* name, WWL* wwl, WWL_FUN fun, ArgLi
 {
 	WXmPushButtonGadget pb(widget, name, args, card);
 
-	pb.SetActivateCallback(wwl, fun);
+	if (wwl && fun)
+		pb.SetActivateCallback(wwl, fun);
 
 	return pb;
 }

@@ -34,6 +34,7 @@ coverage: toolkit
 		--sonarqube build/coverage.xml build/coverage/gcov
 
 sonar: coverage
+	$(RUN) cp -R /opt/wwl/include /build/coverage/sdk
 	test -z "$$(git status --porcelain)"
 	curl -fsS 'https://sonarcloud.io/api/settings/values?component=stephenlclarke_WWL&keys=sonar.leak.period' | \
 		jq -e '.settings[] | select(.key == "sonar.leak.period" and .value == "previous_version" and .inherited != true)'

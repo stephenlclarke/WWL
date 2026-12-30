@@ -12,22 +12,22 @@ static	int	in_cplus_proto;
 static	char	widget_name[100];
 
 static void
-find_widget_name (char* line)
+find_widget_name (const char* line)
 {
-	char* class;
-	int len;
-
 	if (strncmp (line, "typedef struct", 14) != 0)
 		return;
-	if (! (class = strstr(line, "WidgetClass")))
-		return;
-	for (class--, len = 0;
-	     class != line && *class != '*' && ! isspace (*class);
-	     class--, len++) ;
-	if (!len || (size_t)len >= sizeof widget_name)
+	const char* end = strstr (line, "WidgetClass");
+	if (!end)
 		return;
 
-	memcpy (widget_name, class+1, len);
+	const char* start = end;
+	while (start > line && start[-1] != '*' && !isspace ((unsigned char)start[-1]))
+		--start;
+	size_t len = end - start;
+	if (len == 0 || len >= sizeof widget_name)
+		return;
+
+	memcpy (widget_name, start, len);
 	widget_name[len] = 0;
 	printf("// widget name = %s\n", widget_name);
 }

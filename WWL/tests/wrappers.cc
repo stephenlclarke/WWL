@@ -3,6 +3,7 @@
 #include "WWL/XmForm.h"
 #include "WWL/XmPushButton.h"
 #include "WWL/XmText.h"
+#include "WWL/menu.h"
 #include <cassert>
 
 static_assert (XtSpecificationRelease == 5 && XlibSpecificationRelease == 5,
@@ -31,6 +32,26 @@ CheckArgList ()
 	assert (copy.NumArgs () == 2 && copy[1].value == 24);
 }
 
+class Listener : public WWL {
+public:
+	int calls = 0;
+	void Activate (WCallback*) { ++calls; }
+};
+
+static void
+CheckCallbacks (WXmForm& form)
+{
+	WXmPopupMenu menu (form, "actions");
+	auto activate = static_cast<WWL_FUN> (&Listener::Activate);
+	WXmPushButtonGadget inactive = menu.AddPushButton ("inactive", nullptr, activate);
+	assert (XtHasCallbacks (inactive, XmNactivateCallback) == XtCallbackHasNone);
+
+	Listener listener;
+	WXmPushButtonGadget active = menu.AddPushButton ("active", &listener, activate);
+	active.CallActivateCallback (nullptr);
+	assert (listener.calls == 1);
+}
+
 int
 main (int argc, char* argv[])
 {
@@ -55,6 +76,7 @@ main (int argc, char* argv[])
 	assert (text.GetAddMode ());
 	text.SetAddMode (False);
 	assert (!text.GetAddMode ());
+	CheckCallbacks (form);
 	shell.Destroy ();
 	return 0;
 }

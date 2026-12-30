@@ -1,4 +1,5 @@
-// This is only for the doc
+#include "WWL/Object.h"
+
 #ifdef DOC
 
 /*?class WObject
@@ -205,10 +206,11 @@ WObject :: CallCallbacks (const char* name, caddr_t call_data) const
 	XtCallCallbacks (widget, name, call_data);
 }
 
+#endif
+
 /*?nodoc?*/
 WCallback*
 WObject :: SetCallback (const char* name, WWL* obj, WWL_FUN fun) const
 {
 	return new WCallback (widget, name, obj, fun);
 }
-#endif
